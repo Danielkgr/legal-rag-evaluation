@@ -1,29 +1,18 @@
-<div align="center">
-
 # Legal RAG Evaluation
 
-**Hybrid retrieval and cited answers over Australian legislation**
+Search Australian legislation by provision and inspect the text behind each answer.  The pipeline splits user-supplied PDFs by section, combines keyword and vector retrieval, expands statutory cross-references, and checks the section numbers cited in an answer against the retrieved text.
 
-Recorded run on 2 Acts · Routing probe 7 of 8 at rank 1 · Local, OpenAI-compatible, or Claude backend · MIT licence
+[Install and choose a backend](#quick-start) · [Inspect a recorded answer](results/chat_demo.json) · [Fair Work Act evaluation set](gold/fair_work_act_2009.json)
+
+| Evidence | What it measures |
+|---|---|
+| [Two-Act routing probe](results/retrieval_probe.json) | The correct Act ranked first for 7 of 8 queries with the earlier chunker. |
+| [Recorded answer and abstention](results/chat_demo.json) | Two local generation examples, including one case where retrieval missed the operative provision. |
+| [36 provisional Fair Work Act questions](#section-level-evaluation) | Section-level retrieval cases with gold provision labels.  Results are pending. |
+
+Supply the PDFs and an embedding backend.  Answer generation can run on an OpenAI-compatible local endpoint, a local Gemma checkpoint, or the hosted backend.  This prototype provides source excerpts for review and gives no legal advice.
 
 [![CI](https://github.com/Danielkgr/legal-rag-evaluation/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Danielkgr/legal-rag-evaluation/actions/workflows/ci.yml)
-
-</div>
-
----
-
-## About
-
-A retrieval-augmented generation (**RAG**) pipeline for Australian legislation.  It parses PDFs of Acts into section-sized chunks, builds a hybrid index, answers questions with sources through a chat interface, checks the sections each answer cites, and scores its own retrieval at the level of the Act and of the section.
-
-Legislation is hard to retrieve from.  Provisions cite one another and defined terms reach across pages, so a chunk cut in the wrong place loses the meaning it depends on.  This pipeline keeps section boundaries intact, pairs vector search with keyword matching, and brings in the sections and definitions that a retrieved provision depends on.
-
-Embeddings come from OpenAI or any local OpenAI-compatible server.  Answers come from a local server, a local Gemma checkpoint, or Claude, which cites the exact retrieved text it relies on.  The whole pipeline can run end to end with no commercial key.
-
-> [!CAUTION]
-> This gives no legal advice and is not a production tool.  It ships no documents, so you supply your own PDFs.
-
-It is a working prototype.  The tests cover the chunker, retrieval expansion, the menu and chat, the answer clients, the import path, and the metric conventions, and CI runs them with ruff on Python 3.10 and 3.13.  I verify the pipeline itself by running it, and the results of one run are below.
 
 ## Results
 
@@ -110,7 +99,7 @@ Fixed-size chunking breaks provisions mid-section and makes chunks whose meaning
 
 You need Python 3.10 or later, and your own PDFs.  The repository ships no documents, so put the legislation you want to index in `data/raw/`, which git ignores.
 
-Embeddings come from OpenAI, with `text-embedding-3-large`, or from any OpenAI-compatible embedding server.  Answers come from one of three backends: an OpenAI-compatible chat server, hosted or local, Claude, or a local Gemma checkpoint.  The fully local path needs no commercial key.  Only the Gemma path needs a GPU, and it runs on CUDA, Apple MPS, or slowly on CPU.
+Embeddings come from OpenAI, with `text-embedding-3-large`, or from any OpenAI-compatible embedding server.  Answers come from one of three backends: an OpenAI-compatible chat server, hosted or local, Claude, or a local Gemma checkpoint.  The fully local path needs no commercial key.  Running the Gemma checkpoint in process supports CUDA, Apple MPS, or CPU.  The API clients need only network access to their configured endpoints.
 
 ### 1. Install
 
